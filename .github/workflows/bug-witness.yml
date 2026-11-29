@@ -1,0 +1,27 @@
+name: Bug Witness
+
+on: pull_request
+
+permissions:
+  contents: read
+
+jobs:
+  witness:
+    name: ${{ matrix.mode }} witness
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        mode: [weak, precise]
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Compare the PR base and head
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          MODE: ${{ matrix.mode }}
+        run: python3 run_witness.py "$MODE" --base "$BASE_SHA" --head "$HEAD_SHA"
